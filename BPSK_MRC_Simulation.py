@@ -106,17 +106,18 @@ def monte_carlo_mrc(L, SNR_dB_values, M=2, Eb=1):
 
 
 # run & plot L= 1, 3, 5 for SNR_dB 0 to 9dB.
-SNR_dB_values=np.arange(0, 10, 1)
-plt.figure(figsize=(10, 6), dpi=150)
-for L, color in [(1, 'tab:red'), (3, 'tab:blue'),(5, 'tab:green')]:
-    Simulated, Theory = monte_carlo_mrc(L, SNR_dB_values)
-    plt.semilogy(SNR_dB_values, Simulated, 'o-', color=color, label=(f'Simulated for L={L}'))
-    plt.semilogy(SNR_dB_values, Theory, '--', color=color, label=(f'Theory for L={L}'))
+if __name__ == "__main__":
+    SNR_dB_values=np.arange(0, 10, 1)
+    plt.figure(figsize=(10, 6), dpi=150)
+    for L, color in [(1, 'tab:red'), (3, 'tab:blue'),(5, 'tab:green')]:
+        Simulated, Theory = monte_carlo_mrc(L, SNR_dB_values)
+        plt.semilogy(SNR_dB_values, Simulated, 'o-', color=color, label=(f'Simulated for L={L}'))
+        plt.semilogy(SNR_dB_values, Theory, '--', color=color, label=(f'Theory for L={L}'))
 
-plt.title(f'Bit Error Rate Comparison MRC Practical vs Theory for different L', fontsize=14, fontweight='bold')
-plt.xlabel('SNR ($E_b/N_0$) [dB]', fontsize=12)
-plt.ylabel('Bit Error Rate (BER)', fontsize=12)
-plt.grid(True, which="both", linestyle='--', alpha=0.6)
-plt.legend(fontsize=11, loc='best')
-plt.savefig('BPSK_MRC_L.png', dpi=150, bbox_inches='tight')
-plt.show()
+    plt.title(f'Bit Error Rate Comparison MRC Practical vs Theory for different L', fontsize=14, fontweight='bold')
+    plt.xlabel('SNR ($E_b/N_0$) [dB]', fontsize=12)
+    plt.ylabel('Bit Error Rate (BER)', fontsize=12)
+    plt.grid(True, which="both", linestyle='--', alpha=0.6)
+    plt.legend(fontsize=11, loc='best')
+    plt.savefig('BPSK_MRC_L.png', dpi=150, bbox_inches='tight')
+    plt.show()
