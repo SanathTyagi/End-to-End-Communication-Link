@@ -38,8 +38,8 @@ import numpy as np
     """
 def Rayleigh_Channel(transmitted_signal, L_pulse, M, SNR_dB, Eb, dt):
     N=len(transmitted_signal)
-    number_of_bits=int(N/L_pulse)
-    number_of_symbols=int(number_of_bits/np.log2(M))
+    number_of_symbols=int(N/L_pulse)
+    number_of_bits=number_of_symbols*np.log2(M)
     
     SNR_linear=10**(SNR_dB/10)
     No=Eb/SNR_linear
