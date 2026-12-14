@@ -33,12 +33,23 @@ def MRC(transmitted_symbols, L, N, SNR_dB,M,Eb):
         #if w is a 1d array  w_hermitian=np.conj(w)
         #in this case w is a 2d matrix (L,1)-column vector
         #computing w_hermitian 
-        w_H=w.conj(w).T
+        w_H=w.conj().T
+        
 
         #performing y_tilda=w_H.y
         #w_H shape=(1,L)  and y_col shape=(L,1) result y_tilda=(1,1) 2d matrix
         #but y_tilda is a 1d array , so we use .item() to equate 2d matrix result into 1d array.
-        y_tilda[j]=(w_H@y_col).item()
+        # Expanding y = h*s + n:
+        #   y_tilda = (1 / ||h||) * (h^H @ h)*s + (1 / ||h||) * (h^H @ n)
+        #   Since h^H @ h = ||h||^2, this simplifies to:
+        #   y_tilda = ||h|| * s + n_tilda  
+        y_tilda[j] = (w_H @ y_col).item()
+        # Gain Normalization / SIMO Zero-Forcing (ZF) Equalization:
+        # Multi-level constellations (e.g., 16-QAM) have fixed amplitude thresholds (+/-A, +/-3A).
+        # Leaving s scaled by ||h|| shifts inner/outer symbols across decision boundaries,
+        # causing an irreducible error floor in Nearest-Neighbor detection.
+        # Dividing by ||h|| restores unit channel gain: y_eq = s + (n_tilda / ||h||)
+        y_tilda[j]=y_tilda[j]/np.linalg.norm(h_col)
 
         #return y_tilda 1d array which is further used as received voltage level.
     return y_tilda
