@@ -160,7 +160,6 @@ def monte_carlo_ZF(SNR_dB_values, Nr, Nt, Eb = 1, dt = 1):
 
 
 def monte_carlo_MMSE(SNR_dB_values, Nr, Nt, Eb = 1, dt = 1):
-    Eb = Eb / Nt
     num_points = len(SNR_dB_values)
     BER_Practical = np.zeros(num_points)
     #Monte Carlo Parameters
