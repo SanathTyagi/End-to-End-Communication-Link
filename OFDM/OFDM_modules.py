@@ -1,10 +1,9 @@
 import numpy as np
 from QAM import QAM_map, Nearest_Neighbour, QAM_table
-import math
 from scipy.integrate import quad
 from scipy.special import erfc
 
-def tx_symbol_generation(tx_bits_1d, Es, SNR_dB, modulation_type = "BPSK", M=None):
+def tx_symbol_generation(tx_bits_1d, Es, SNR_dB, M=None, modulation_type = "BPSK" ):
     if modulation_type == "QAM":
         # bits per symbol
         k=int(np.log2(M))
@@ -30,13 +29,7 @@ def tx_symbol_generation(tx_bits_1d, Es, SNR_dB, modulation_type = "BPSK", M=Non
 
     return tx_symbols, No
 
-def OFDM_Tx(tx_bits_1d, Es,L ,SNR_dB, N, modulation_type = "BPSK",M=None):
-    #Stage 1: tx_symbols generation and No Computation
-    if modulation_type == "BPSK":
-        tx_symbols, No = tx_symbol_generation(tx_bits_1d, Es, SNR_dB, "BPSK")
-    elif modulation_type =="QAM":
-        tx_symbols, No = tx_symbol_generation(tx_bits_1d, Es, SNR_dB, "QAM",M)
-
+def OFDM_Tx(tx_symbols,L,N):
     #Stage 2: IFFT Pre-Processing
     #S/P conversion
 
@@ -58,7 +51,7 @@ def OFDM_Tx(tx_bits_1d, Es,L ,SNR_dB, N, modulation_type = "BPSK",M=None):
     #P/S Conversion using Mux, Here np.reshape is used
     ofdm_tx_samples_1d = np.reshape(ofdm_tx_samples, -1)
 
-    return ofdm_tx_samples_1d, No
+    return ofdm_tx_samples_1d
 
 
 #Stage 4 Fading and Noise (Frequency Selective Fading)
