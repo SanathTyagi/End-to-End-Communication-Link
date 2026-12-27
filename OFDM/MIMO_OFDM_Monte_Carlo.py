@@ -67,7 +67,7 @@ def Monte_Carlo_MIMO_OFDM(
             Y_p, Y_data = mimo_ofdm_rx_frame_division(ofdm_rx_symbols_3d, B, Tc, Np)
 
             # Stage 6: CSI Estimation (LS or ideal)
-            H_hat = mimo_ofdm_csi_estimation(Y_p, X_p, h_all, N, csi_type=csi_type)
+            H_hat = mimo_ofdm_csi_estimation(Y_p, X_p, h_all, N, csi_type=csi_type,L_cp=L)
 
             # Stage 7: Equalization (ZF or MMSE)
             X_hat = mimo_ofdm_equalization(Y_data, H_hat, Es, No, type=equalizer_type)
@@ -116,17 +116,15 @@ Nr = 4          # receive antennas
 Tc = 50         # OFDM symbols per coherence block
 Np = 2          # pilot OFDM symbols per block (power of 2, >= Nt)
 Nd = Tc - Np    # data OFDM symbols per block
-L = 5           # channel impulse response length
+L = 6           # channel impulse response length
 Lc = L - 1      # cyclic prefix length
 Es = 1.0        # symbol energy
 configs = [
-    ("BPSK", None),
     ("QAM", 16),
-    ("QAM", 256)
 
 ]
 equalizers = ["ZF"]
-csi_types = ["LS"]
+csi_types = ["LS", "ideal","DFT"]
 colors = ['brown', 'blue', 'green', 'purple', 'orange', 'black', 'red', 'cyan']
 
 i = 0
@@ -156,13 +154,13 @@ for mod, M in configs:
 
 
 
-plt.title(f'BER MIMO-OFDM LS CSI (Nt={Nt}, Nr={Nr}, N={N}, L={L})')
+plt.title(f'BER MIMO-OFDM LS and DFT CSI comparison(Nt={Nt}, Nr={Nr}, N={N}, L={L})')
 plt.xlabel('SNR ($E_b/N_0$) [dB]')
 plt.ylabel('Bit Error Rate')
 plt.grid(True, which="both", linestyle='--', alpha=0.6)
 plt.legend()
 
-save_dir = r"C:\Users\anshu\Digital_Communication\Final\OFDM\LS"
+save_dir = r"C:\Users\anshu\Digital_Communication\Final\OFDM\LS_Estimator_Plots"
 os.makedirs(save_dir, exist_ok=True)
-plt.savefig(os.path.join(save_dir, "ZF_vs_MMSE_BPSK_QAM_4x2_MIMO.png"), dpi=300, bbox_inches="tight")
+plt.savefig(os.path.join(save_dir, "LS_vs_DFT_csi_test2.png"), dpi=300, bbox_inches="tight")
 plt.show()
