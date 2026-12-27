@@ -19,6 +19,17 @@ def LS_estimator(tx_pilot, y_pilot):
     H_hat = (Y_p @ X_p_hermitian) @ (np.linalg.inv(X_p @ X_p_hermitian))
     return H_hat
 
+def DFT_channel_estimator(H_ls, L_cp):
+     #shape H_ls B,N,Nr,Nt FFT/IFFT is performed over N that is axis=1
+     N = H_ls.shape[1]
+     #perform idft over default scaling and axis=1
+     h_ls = np.fft.ifft(H_ls, axis=1)
+     # Truncate L_cp taps , by default ideal case L_cp=L exactly (best case scene)
+     h_DFT = h_ls[:, :L_cp, :, :]
+     # Zero-pad back to length N and fft with same scaling and axis=1.
+     H_DFT = np.fft.fft(h_DFT, n=N, axis=1)
+     return H_DFT  #shape B,N,Nr,Nt
+
 
 #Stage 1 Symbol Mapping and No computation
 def data_tx_symbol_generation(tx_bits_1d, B,N,Nt,Nd,Es, SNR_dB, M=None, modulation_type = "BPSK" ):
@@ -103,7 +114,7 @@ def mimo_fading_channel(ofdm_tx_samples_2d, Nt, Nr, L, B, No):
     total_len = ofdm_tx_samples_2d.shape[1]   # shape Nt, num_OFDM_syms*(Lc+N)
     M = total_len // B   # M denotes number for samples for which fading h is same.
     y_all = np.zeros((Nr, total_len), dtype=complex)   #there are Nr Rx Antennas.
-    h_all = np.zeros((B, Nr, Nt, L), dtype=complex)  # fading is exists btw each possible t and r pair. and changes over B
+    h_all = np.zeros((B, Nr, Nt, L), dtype=complex)  # fading exists btw each possible t and r pair. and changes over B
     #example h of length L is same for B OFDM blocks.
     #we consider slow fading becuase h is same for each OFDM unit.
 
@@ -185,23 +196,27 @@ def LS_Estimator_MIMO_OFDM(Y_p,X_p):
     H_hat = H_hat.reshape(B,N,Nr,Nt)
     return H_hat  #shape = B,N,Nr,Nt
 
-
-def mimo_ofdm_csi_estimation(Y_p, X_p, h_all, N, csi_type="LS"):
+def mimo_ofdm_csi_estimation(Y_p, X_p, h_all, N, csi_type="LS", L_cp=None):
     """
     Returns H_hat of shape (B, N, Nr, Nt) in the frequency domain.
     """
     if csi_type == "LS":
         return LS_Estimator_MIMO_OFDM(Y_p, X_p)
 
+    elif csi_type == "DFT":
+        H_ls = LS_Estimator_MIMO_OFDM(Y_p, X_p)
+        if L_cp is None:
+            L_cp = h_all.shape[-1]
+        return DFT_channel_estimator(H_ls, L_cp=L_cp)
+
     elif csi_type == "ideal":
         # h_all shape: (B, Nr, Nt, L) -> FFT with n=N zero-pads automatically to length N
-        H_freq = np.fft.fft(h_all, n=N, axis=-1)      # shape: (B, Nr, Nt, N)
-        H_hat = np.transpose(H_freq, (0, 3, 1, 2))    # shape: (B, N, Nr, Nt)
+        H_freq = np.fft.fft(h_all, n=N, axis=-1)   # shape: (B, Nr, Nt, N)
+        H_hat = np.transpose(H_freq, (0, 3, 1, 2)) # shape: (B, N, Nr, Nt)
         return H_hat
 
     else:
-        raise ValueError("Invalid csi_type. Use 'LS' or 'ideal' only.")
-
+        raise ValueError("Invalid csi_type. Use 'LS', 'DFT', or 'ideal' only.")
 
 
 
