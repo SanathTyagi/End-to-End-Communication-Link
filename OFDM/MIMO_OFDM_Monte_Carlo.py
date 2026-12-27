@@ -112,7 +112,7 @@ SNR_dB_values = np.arange(0,11,1)
 B = 20          # number of coherence blocks
 N = 64         # number of subcarriers
 Nt = 2          # transmit antennas
-Nr = 2          # receive antennas
+Nr = 4          # receive antennas
 Tc = 50         # OFDM symbols per coherence block
 Np = 2          # pilot OFDM symbols per block (power of 2, >= Nt)
 Nd = Tc - Np    # data OFDM symbols per block
@@ -121,29 +121,42 @@ Lc = L - 1      # cyclic prefix length
 Es = 1.0        # symbol energy
 configs = [
     ("BPSK", None),
+    ("QAM", 16),
+    ("QAM", 256)
+
 ]
 equalizers = ["ZF"]
+csi_types = ["LS"]
 colors = ['brown', 'blue', 'green', 'purple', 'orange', 'black', 'red', 'cyan']
 
 i = 0
 for mod, M in configs:
     for eq in equalizers:
-        if mod == "QAM":
-            name = f'{M}-QAM {eq}'
-        else:
-            name = f'{mod} {eq}'
+        for csi in csi_types:
+            if mod == "QAM":
+                name = f'{M}-QAM {eq} ({csi})'
+            else:
+                name = f'{mod} {eq} ({csi})'
 
-        if eq == "ZF":
-            BER_sim, BER_th = Monte_Carlo_MIMO_OFDM(SNR_dB_values, Es, L, N, Lc, Nt, Nr, mod, eq,"ideal",M)
-            plt.semilogy(SNR_dB_values, BER_sim, 'o-', color=colors[i], label=f'{name} Sim')
-            plt.semilogy(SNR_dB_values, BER_th, '--', color=colors[i], label=f'{name} Theory')
-        else:
-            BER_sim = Monte_Carlo_MIMO_OFDM(SNR_dB_values, Es, L, N, Lc, Nt, Nr, mod, eq,"ideal",M)
-            plt.semilogy(SNR_dB_values, BER_sim, 'o-', color=colors[i], label=f'{name} Sim')
+            if eq == "ZF":
+                BER_sim, BER_th = Monte_Carlo_MIMO_OFDM(
+                    SNR_dB_values, Es, L, N, Lc, Nt, Nr, B, Tc, Np, mod, eq, csi, M
+                )
+                plt.semilogy(SNR_dB_values, BER_sim, 'o-', color=colors[i], label=f'{name} Sim')
+                # Plot theory curve only once (for "ideal")
+                if csi == "ideal":
+                    plt.semilogy(SNR_dB_values, BER_th, '--', color=colors[i], label=f'{mod} ZF Theory')
+            else:
+                BER_sim = Monte_Carlo_MIMO_OFDM(
+                    SNR_dB_values, Es, L, N, Lc, Nt, Nr, B, Tc, Np, mod, eq, csi, M
+                )
+                plt.semilogy(SNR_dB_values, BER_sim, 'o-', color=colors[i], label=f'{name} Sim')
 
-        i += 1
+            i += 1
 
-plt.title(f'BER MIMO-OFDM (Nt={Nt}, Nr={Nr}, N={N}, L={L})')
+
+
+plt.title(f'BER MIMO-OFDM LS CSI (Nt={Nt}, Nr={Nr}, N={N}, L={L})')
 plt.xlabel('SNR ($E_b/N_0$) [dB]')
 plt.ylabel('Bit Error Rate')
 plt.grid(True, which="both", linestyle='--', alpha=0.6)
@@ -151,5 +164,5 @@ plt.legend()
 
 save_dir = r"C:\Users\anshu\Digital_Communication\Final\OFDM\LS"
 os.makedirs(save_dir, exist_ok=True)
-plt.savefig(os.path.join(save_dir, "test1.png"), dpi=300, bbox_inches="tight")
+plt.savefig(os.path.join(save_dir, "ZF_vs_MMSE_BPSK_QAM_4x2_MIMO.png"), dpi=300, bbox_inches="tight")
 plt.show()
